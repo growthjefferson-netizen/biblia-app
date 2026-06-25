@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(firebase login *)",
+      "Bash(nvm install *)",
+      "Bash(nvm use *)",
+      "Bash(npm run *)",
+      "Bash(curl -s \"https://bible-api.com/genesis+3?translation=almeida\")",
+      "Bash(curl -s \"https://bible-api.com/1+samuel+1?translation=almeida\")",
+      "Bash(node --input-type=module -e ' *)",
+      "Bash(firebase login:list)",
+      "Bash(firebase deploy *)",
+      "Bash(command -v magick convert)",
+      "Bash(command -v rsvg-convert)",
+      "Bash(node scripts/generate-icons.mjs)"
+    ]
+  }
+}
