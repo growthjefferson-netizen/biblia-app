@@ -5,51 +5,24 @@ import { useAuth } from '@/contexts/AuthContext'
 export function useStreak() {
   const { profile } = useAuth()
   const [animating, setAnimating] = useState(false)
-  const [displayStreak, setDisplayStreak] = useState(0)
+  const [display, setDisplay] = useState(0)
 
   useEffect(() => {
-    if (profile?.streak !== undefined) {
-      setDisplayStreak(profile.streak)
-    }
+    if (profile?.streak !== undefined) setDisplay(profile.streak)
   }, [profile?.streak])
 
-  function triggerAnimation(newValue) {
-    setAnimating(true)
-    setDisplayStreak(newValue)
+  function trigger(val) {
+    setAnimating(true); setDisplay(val)
     setTimeout(() => setAnimating(false), 800)
   }
 
-  // Verifica se o usuário leu hoje
-  const today = new Date().toISOString().split('T')[0]
-  const readToday = profile?.lastReadDate === today
-
-  // Classifica a ofensiva
-  const streakLevel =
-    displayStreak >= 30 ? 'legend' :
-    displayStreak >= 14 ? 'fire' :
-    displayStreak >= 7  ? 'warm' :
-    displayStreak >= 3  ? 'start' : 'new'
-
-  const streakEmoji =
-    streakLevel === 'legend' ? '🏆' :
-    streakLevel === 'fire'   ? '🔥' :
-    streakLevel === 'warm'   ? '✨' :
-    streakLevel === 'start'  ? '⚡' : '🌱'
-
-  const streakMessage =
-    streakLevel === 'legend' ? 'Lenda da fé!' :
-    streakLevel === 'fire'   ? 'Em chamas!' :
-    streakLevel === 'warm'   ? 'Consistente!' :
-    streakLevel === 'start'  ? 'Bom início!' : 'Começando'
+  const level = display >= 30 ? 'legend' : display >= 14 ? 'fire'
+    : display >= 7 ? 'warm' : display >= 3 ? 'start' : 'new'
+  const emoji = { legend:'🏆', fire:'🔥', warm:'✨', start:'⚡', new:'🌱' }[level]
+  const message = { legend:'Lenda da fe!', fire:'Em chamas!', warm:'Consistente!', start:'Bom inicio!', new:'Comecando' }[level]
 
   return {
-    streak: displayStreak,
-    animating,
-    readToday,
-    streakLevel,
-    streakEmoji,
-    streakMessage,
-    triggerAnimation,
+    streak: display, animating, trigger, emoji, message, level,
     longestStreak: profile?.longestStreak || 0,
     totalDaysRead: profile?.totalDaysRead || 0,
   }

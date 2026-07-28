@@ -1,4 +1,4 @@
-# Palavra Diária — Bíblia Cronológica
+# Escritura Diária — Bíblia Cronológica
 
 App cristão de leitura bíblica cronológica com devocionais reformados.
 Stack: React 18 + Vite + Tailwind CSS + Firebase (Auth + Firestore + Hosting)
@@ -19,7 +19,7 @@ npm install
 3. Desative Google Analytics (desnecessário por ora)
 4. Vá em **Configurações do projeto** (ícone ⚙️) → aba **Geral**
 5. Role até **Seus apps** → clique no ícone `</>` (Web)
-6. Registre o app (nome: `palavra-diaria`) e **copie o firebaseConfig**
+6. Registre o app (nome: `escritura-diaria`) e **copie o firebaseConfig**
 
 ### 3. Configurar credenciais
 Abra `src/lib/firebase.js` e substitua o `firebaseConfig` com seus dados:

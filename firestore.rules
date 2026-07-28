@@ -1,22 +1,66 @@
-// firestore.rules
-// Deploy com: firebase deploy --only firestore:rules
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ── Usuários ─────────────────────────────────────────────────
-    // Cada usuário só lê e escreve seu próprio documento
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    // Funcoes de validacao reutilizaveis
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+    function isString(field, maxLen) {
+      return field is string && field.size() <= maxLen;
+    }
 
-      // Subcoleções: highlights, annotations, progress
-      match /{subcollection}/{docId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+
+      // Na criacao/atualizacao, valida tipos e tamanhos (anti-injecao/abuso)
+      allow create, update: if isOwner(userId)
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 200
+        && request.resource.data.currentDay is number
+        && request.resource.data.currentDay >= 1
+        && request.resource.data.currentDay <= 365
+        && request.resource.data.streak is number
+        && request.resource.data.streak >= 0;
+
+      // Exclusao de conta: o proprio usuario pode apagar seu perfil
+      // (usado pelo fluxo de "Excluir minha conta" no app).
+      allow delete: if isOwner(userId);
+
+      // Grifos: chave {day}_{verseRef}. day=0 = leitura livre (Biblia Completa,
+      // fora do plano de 365 dias).
+      match /highlights/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.day is number
+          && request.resource.data.day >= 0
+          && request.resource.data.day <= 365;
+        allow delete: if isOwner(userId);
+      }
+
+      // Anotacoes: texto limitado a 5000 chars (anti-abuso de armazenamento)
+      match /annotations/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.day is number
+          && (!('text' in request.resource.data) || isString(request.resource.data.text, 5000));
+        allow delete: if isOwner(userId);
+      }
+
+      // Progresso de leitura
+      match /progress/{docId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.day is number
+          && request.resource.data.day >= 1
+          && request.resource.data.day <= 365;
+        allow delete: if isOwner(userId);
       }
     }
 
-    // Regra padrão: negar tudo que não foi explicitamente permitido
+    // Tudo o que nao foi explicitamente permitido e negado
     match /{document=**} {
       allow read, write: if false;
     }

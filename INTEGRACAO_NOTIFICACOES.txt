@@ -1,0 +1,62 @@
+// INSTRUÇÕES DE INTEGRAÇÃO — ProfilePage.jsx
+//
+// No seu arquivo src/pages/ProfilePage.jsx, faça 2 alterações:
+
+// ─── 1. Adicione o import no topo do arquivo ──────────────────────
+import NotificationSettings from '@/components/ui/NotificationSettings'
+
+
+// ─── 2. Substitua o bloco "Configurações" existente por este ──────
+//
+// Localize esta seção no seu ProfilePage.jsx:
+//
+//   <div>
+//     <h2 className="text-xs font-bold tracking-widest uppercase mb-3" style={{ color: '#4A5D4E' }}>
+//       Configurações
+//     </h2>
+//     <div className="space-y-1">
+//       {[...].map(item => (...))}
+//     </div>
+//   </div>
+//
+// E troque por:
+
+/*
+
+<div>
+  <h2 className="text-xs font-bold tracking-widest uppercase mb-3" style={{ color: '#4A5D4E' }}>
+    Notificações
+  </h2>
+  <NotificationSettings />
+</div>
+
+<div>
+  <h2 className="text-xs font-bold tracking-widest uppercase mb-3 mt-5" style={{ color: '#4A5D4E' }}>
+    Configurações
+  </h2>
+  <div className="space-y-1">
+    {[
+      { label: 'Tamanho da fonte', sublabel: 'Ajustar texto bíblico', icon: '🔤' },
+      { label: 'Sobre o app', sublabel: 'Versão 0.1.0 · ACF', icon: 'ℹ️' },
+    ].map(item => (
+      <button
+        key={item.label}
+        className="w-full flex items-center gap-3 p-3.5 rounded-xl text-left transition-all active:scale-99"
+        style={{ background: 'rgba(74,93,78,0.04)', border: 'none', cursor: 'pointer' }}
+      >
+        <span className="text-xl w-7 text-center">{item.icon}</span>
+        <div className="flex-1">
+          <p className="text-sm font-semibold" style={{ fontFamily: "'Lora', serif", color: '#2D2D2D' }}>
+            {item.label}
+          </p>
+          <p className="text-xs" style={{ color: '#9E9E9E', fontFamily: "'Lora', serif" }}>
+            {item.sublabel}
+          </p>
+        </div>
+        <span style={{ color: '#C8C8C8' }}>›</span>
+      </button>
+    ))}
+  </div>
+</div>
+
+*/

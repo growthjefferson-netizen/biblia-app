@@ -1,46 +1,58 @@
 // src/components/ui/FocusOverlay.jsx
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { pushBackHandler } from '@/lib/backHandlerStack'
 
 /**
- * Tela cheia de foco que desliza de baixo pra cima.
- * Usada para leitura imersiva do devocional e da Bíblia.
+ * Popup de tela cheia que desliza de baixo pra cima — mesmo padrao visual
+ * do modal de devocional/leitura. Usado pelos atalhos de "Acesso rápido"
+ * do Perfil (Diário, Plano, Apoiar), pra abrir sem sair da tela atual.
  */
-export default function FocusOverlay({ open, onClose, label, title, accent = '#4A5D4E', children }) {
-  // Bloqueia o scroll do body enquanto aberto + fecha com ESC
+export default function FocusOverlay({ open, onClose, label, title, accent = 'var(--pd-green)', children }) {
+  const [show, setShow] = useState(false)
+
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden'
+      requestAnimationFrame(() => setShow(true))
+    } else {
+      setShow(false)
+      document.body.style.overflow = ''
+    }
+    return () => { document.body.style.overflow = '' }
+  }, [open])
+
   useEffect(() => {
     if (!open) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    function onKey(e) {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = prev
-      document.removeEventListener('keydown', onKey)
-    }
+    const h = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [open, onClose])
+
+  // Botao voltar do Android fecha o popup em vez de sair do app/voltar de tela
+  useEffect(() => {
+    if (!open) return
+    return pushBackHandler(onClose)
   }, [open, onClose])
 
   if (!open) return null
 
   return (
-    <div
-      className="fixed inset-0 z-[100] animate-overlay"
-      style={{ background: 'rgba(45,45,45,0.45)', backdropFilter: 'blur(2px)' }}
-      onClick={onClose}
-    >
-      <div
-        className="absolute inset-x-0 bottom-0 top-0 mx-auto flex flex-col animate-slide-up"
-        style={{ maxWidth: 480, background: '#FDFBF7' }}
-        onClick={e => e.stopPropagation()}
-      >
+    <div className="fixed inset-0" style={{ zIndex:250 }}>
+      <div onClick={onClose} className="absolute inset-0 transition-opacity duration-300"
+        style={{ background:'rgba(var(--pd-text-rgb),0.5)', opacity: show?1:0, backdropFilter:'blur(2px)' }} />
+
+      <div className="absolute inset-x-0 bottom-0 flex flex-col transition-transform duration-300"
+        style={{ top:0, maxWidth:480, margin:'0 auto', background:'var(--pd-bg)',
+          transform: show?'translateY(0)':'translateY(100%)', boxShadow:'0 -8px 40px rgba(var(--pd-text-rgb),0.2)' }}
+        onClick={(e) => e.stopPropagation()}>
+
         {/* Header fixo */}
         <header
-          className="flex items-center justify-between flex-shrink-0"
+          className="flex items-center justify-between gap-3 flex-shrink-0"
           style={{
-            padding: 'max(20px, env(safe-area-inset-top)) 18px 14px',
-            background: 'linear-gradient(180deg, #f5f0e8 0%, #FDFBF7 100%)',
-            borderBottom: '1px solid rgba(74,93,78,0.08)',
+            padding: 'max(20px, env(safe-area-inset-top)) 16px 14px',
+            background: 'linear-gradient(180deg, var(--pd-cream) 0%, var(--pd-bg) 100%)',
+            borderBottom: '1px solid rgba(var(--pd-green-rgb),0.08)',
           }}
         >
           <div className="flex items-center gap-2 min-w-0">
@@ -52,7 +64,7 @@ export default function FocusOverlay({ open, onClose, label, title, accent = '#4
                 </p>
               )}
               {title && (
-                <p className="text-sm font-bold truncate" style={{ fontFamily: "'Lora', serif", color: '#2D2D2D' }}>
+                <p className="text-sm font-bold truncate" style={{ fontFamily: "'Lora', serif", color: 'var(--pd-text)' }}>
                   {title}
                 </p>
               )}
@@ -65,8 +77,8 @@ export default function FocusOverlay({ open, onClose, label, title, accent = '#4
             style={{
               width: 38,
               height: 38,
-              background: 'rgba(74,93,78,0.08)',
-              color: '#4A5D4E',
+              background: 'rgba(var(--pd-green-rgb),0.08)',
+              color: 'var(--pd-green)',
               border: 'none',
               cursor: 'pointer',
               fontSize: 18,
@@ -78,7 +90,7 @@ export default function FocusOverlay({ open, onClose, label, title, accent = '#4
         </header>
 
         {/* Conteúdo rolável */}
-        <div className="flex-1 overflow-y-auto" style={{ paddingBottom: 'max(32px, env(safe-area-inset-bottom))' }}>
+        <div className="flex-1 overflow-y-auto" style={{ overscrollBehavior:'contain', paddingBottom: 'max(32px, env(safe-area-inset-bottom))' }}>
           {children}
         </div>
       </div>

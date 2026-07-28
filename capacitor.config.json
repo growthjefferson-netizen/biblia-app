@@ -1,0 +1,11 @@
+{
+  "appId": "com.escrituradiaria.app",
+  "appName": "Escritura Diária",
+  "webDir": "dist",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": false,
+      "providers": ["google.com"]
+    }
+  }
+}

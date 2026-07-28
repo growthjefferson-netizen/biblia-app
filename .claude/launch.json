@@ -18,6 +18,12 @@
       "runtimeExecutable": "firebase",
       "runtimeArgs": ["serve", "--only", "hosting"],
       "port": 5000
+    },
+    {
+      "name": "estudo-biblico-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "D:/Users/JEFFERSON/Downloads/estudo-biblico", "run", "dev"],
+      "port": 3000
     }
   ]
 }

@@ -13,7 +13,12 @@
       "Bash(firebase deploy *)",
       "Bash(command -v magick convert)",
       "Bash(command -v rsvg-convert)",
-      "Bash(node scripts/generate-icons.mjs)"
+      "Bash(node scripts/generate-icons.mjs)",
+      "Bash(node -e \"const b=require\\('./src/data/bible/gn.json'\\); console.log\\(JSON.stringify\\(b['1'].slice\\(0,2\\)\\)\\)\")",
+      "Bash(firebase --version)",
+      "Bash(node -e \"const b=require\\('./src/data/bible/gn.json'\\); console.log\\(Object.keys\\(b\\).length\\)\")",
+      "Bash(node -e \"const b=require\\('./src/data/bible/sl.json'\\); console.log\\(Object.keys\\(b\\).length\\)\")",
+      "WebSearch"
     ]
   }
 }

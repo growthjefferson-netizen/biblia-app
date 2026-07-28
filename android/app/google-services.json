@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "703630507752",
+    "project_id": "biblia-cronologica-bd2ad",
+    "storage_bucket": "biblia-cronologica-bd2ad.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:703630507752:android:3abd1f248278038dc1135d",
+        "android_client_info": {
+          "package_name": "com.escrituradiaria.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "703630507752-8dldf7fp4qpmvl7nsdht9pkj08knsdql.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.escrituradiaria.app",
+            "certificate_hash": "8d919261794541fec0699373d7670c3192efafeb"
+          }
+        },
+        {
+          "client_id": "703630507752-vg0rac6dg6udej52a90tokoahddd3011.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "***REMOVED-FIREBASE-KEY***"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "703630507752-vg0rac6dg6udej52a90tokoahddd3011.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
