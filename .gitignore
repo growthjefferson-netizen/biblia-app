@@ -5,3 +5,17 @@ dist
 *.log
 .DS_Store
 .firebase
+
+# Expo
+.expo/
+expo-env.d.ts
+web-build/
+*.tsbuildinfo
+
+# Segredos de assinatura — NUNCA commitar (debug.keystore fica de fora
+# de propósito: é a chave de debug compartilhada, sem segredo real, que
+# precisa bater com o client OAuth do Firebase)
+android/keystores/
+*.jks
+
+.vscode/

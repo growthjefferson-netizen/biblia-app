@@ -8,34 +8,96 @@
 //   - Carregamento instantâneo, sem depender de servidor de terceiro
 //   - Nunca quebra se uma API externa cair
 //
-// Estratégia de performance: cada livro é um arquivo JSON separado,
-// carregado sob demanda (dynamic import). O bundler (Vite) gera um
-// chunk por livro — o app só baixa o livro que o usuário está lendo,
-// e o navegador cacheia para as próximas vezes.
+// Estratégia de performance: cada livro é um arquivo JSON separado.
+// O Metro (bundler do Expo/React Native) não suporta import dinâmico
+// por padrão de arquivo (glob) como o Vite — por isso o mapa abaixo é
+// estático, um require() por livro. O Metro ainda faz lazy-evaluation
+// de cada require na primeira chamada, então o custo de parse só
+// acontece quando o livro é de fato lido.
 // ─────────────────────────────────────────────────────────────────
 
 import bookIndex from '../data/bible/_index.json'
 
-// Glob dos arquivos de livro. Vite transforma cada um num chunk lazy.
-const bookLoaders = import.meta.glob('../data/bible/*.json')
-
-// Cache em memória (evita reimportar o mesmo livro na mesma sessão)
-const memCache = {}
-
-function loaderKey(abbrev) {
-  return `../data/bible/${abbrev}.json`
+const bookLoaders = {
+  gn: () => require('../data/bible/gn.json'),
+  ex: () => require('../data/bible/ex.json'),
+  lv: () => require('../data/bible/lv.json'),
+  nm: () => require('../data/bible/nm.json'),
+  dt: () => require('../data/bible/dt.json'),
+  js: () => require('../data/bible/js.json'),
+  jz: () => require('../data/bible/jz.json'),
+  rt: () => require('../data/bible/rt.json'),
+  '1sm': () => require('../data/bible/1sm.json'),
+  '2sm': () => require('../data/bible/2sm.json'),
+  '1rs': () => require('../data/bible/1rs.json'),
+  '2rs': () => require('../data/bible/2rs.json'),
+  '1cr': () => require('../data/bible/1cr.json'),
+  '2cr': () => require('../data/bible/2cr.json'),
+  ed: () => require('../data/bible/ed.json'),
+  ne: () => require('../data/bible/ne.json'),
+  et: () => require('../data/bible/et.json'),
+  job: () => require('../data/bible/job.json'),
+  sl: () => require('../data/bible/sl.json'),
+  pv: () => require('../data/bible/pv.json'),
+  ec: () => require('../data/bible/ec.json'),
+  ct: () => require('../data/bible/ct.json'),
+  is: () => require('../data/bible/is.json'),
+  jr: () => require('../data/bible/jr.json'),
+  lm: () => require('../data/bible/lm.json'),
+  ez: () => require('../data/bible/ez.json'),
+  dn: () => require('../data/bible/dn.json'),
+  os: () => require('../data/bible/os.json'),
+  jl: () => require('../data/bible/jl.json'),
+  am: () => require('../data/bible/am.json'),
+  ob: () => require('../data/bible/ob.json'),
+  jn: () => require('../data/bible/jn.json'),
+  mq: () => require('../data/bible/mq.json'),
+  na: () => require('../data/bible/na.json'),
+  hc: () => require('../data/bible/hc.json'),
+  sf: () => require('../data/bible/sf.json'),
+  ag: () => require('../data/bible/ag.json'),
+  zc: () => require('../data/bible/zc.json'),
+  ml: () => require('../data/bible/ml.json'),
+  mt: () => require('../data/bible/mt.json'),
+  mc: () => require('../data/bible/mc.json'),
+  lc: () => require('../data/bible/lc.json'),
+  jo: () => require('../data/bible/jo.json'),
+  at: () => require('../data/bible/at.json'),
+  rm: () => require('../data/bible/rm.json'),
+  '1co': () => require('../data/bible/1co.json'),
+  '2co': () => require('../data/bible/2co.json'),
+  gl: () => require('../data/bible/gl.json'),
+  ef: () => require('../data/bible/ef.json'),
+  fp: () => require('../data/bible/fp.json'),
+  cl: () => require('../data/bible/cl.json'),
+  '1ts': () => require('../data/bible/1ts.json'),
+  '2ts': () => require('../data/bible/2ts.json'),
+  '1tm': () => require('../data/bible/1tm.json'),
+  '2tm': () => require('../data/bible/2tm.json'),
+  tt: () => require('../data/bible/tt.json'),
+  fm: () => require('../data/bible/fm.json'),
+  hb: () => require('../data/bible/hb.json'),
+  tg: () => require('../data/bible/tg.json'),
+  '1pe': () => require('../data/bible/1pe.json'),
+  '2pe': () => require('../data/bible/2pe.json'),
+  '1jo': () => require('../data/bible/1jo.json'),
+  '2jo': () => require('../data/bible/2jo.json'),
+  '3jo': () => require('../data/bible/3jo.json'),
+  jd: () => require('../data/bible/jd.json'),
+  ap: () => require('../data/bible/ap.json'),
 }
+
+// Cache em memória (evita reprocessar o mesmo livro na mesma sessão)
+const memCache = {}
 
 /**
  * Carrega um livro inteiro (objeto { "1": [...], "2": [...] }).
  */
 async function loadBook(abbrev) {
   if (memCache[abbrev]) return memCache[abbrev]
-  const key = loaderKey(abbrev)
-  const loader = bookLoaders[key]
+  const loader = bookLoaders[abbrev]
   if (!loader) throw new Error(`BOOK_NOT_FOUND_${abbrev}`)
-  const mod = await loader()
-  const data = mod.default || mod
+  const data = loader()
   memCache[abbrev] = data
   return data
 }

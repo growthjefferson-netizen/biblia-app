@@ -1,21 +1,22 @@
 // src/contexts/AuthContext.jsx
 import { createContext, useContext, useEffect, useState } from 'react'
-import { Capacitor } from '@capacitor/core'
-import { FirebaseAuthentication } from '@capacitor-firebase/authentication'
+import { GoogleSignin, isSuccessResponse } from '@react-native-google-signin/google-signin'
 import {
-  onAuthStateChanged, signInWithPopup, signInWithRedirect,
-  signInWithCredential, reauthenticateWithCredential, GoogleAuthProvider,
-  getRedirectResult, signOut, deleteUser, reauthenticateWithPopup,
+  onAuthStateChanged, signInWithCredential, reauthenticateWithCredential,
+  GoogleAuthProvider, signOut, deleteUser,
 } from 'firebase/auth'
-import { auth, googleProvider } from '@/lib/firebase'
+import { auth } from '@/lib/firebase'
 import { upsertUser, getUser, deleteAllUserData } from '@/lib/firestore'
 
 const AuthContext = createContext(null)
 
-// Rodando dentro do app nativo (Android/iOS via Capacitor)? O Google bloqueia
-// login OAuth dentro de WebView embarcada, entao ali usamos o plugin nativo
-// (@capacitor-firebase/authentication) em vez do popup/redirect da web.
-const isNative = Capacitor.isNativePlatform()
+// Web Client ID do Firebase (console Firebase > Authentication > Google >
+// Web SDK configuration) — e o que o Google Sign-In nativo usa pra emitir
+// um idToken que o Firebase Auth aceita, mesmo o login acontecendo 100%
+// dentro do app Android (nao existe WebView/popup aqui).
+GoogleSignin.configure({
+  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+})
 
 function localProfile(u) {
   return {
@@ -28,12 +29,6 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    if (!isNative) {
-      getRedirectResult(auth).catch((e) => console.error('[Auth] redirect:', e.code))
-    }
-  }, [])
 
   useEffect(() => {
     return onAuthStateChanged(auth, async (fbUser) => {
@@ -53,42 +48,24 @@ export function AuthProvider({ children }) {
     })
   }, [])
 
-  // Login nativo do Google (sem WebView/redirect): devolve a credencial do
-  // Firebase pra sincronizar o SDK web (firebase/auth) com a sessao nativa.
+  // Login nativo do Google: devolve a credencial do Firebase a partir do
+  // idToken do Google Sign-In nativo, pra sincronizar com o firebase/auth.
   async function nativeGoogleCredential() {
-    // useCredentialManager:false usa o fluxo classico (GoogleSignInClient) em
-    // vez da API mais nova (Credential Manager), que só funciona se o
-    // aparelho ja tiver uma conta Google configurada nas Configuracoes —
-    // em emulador (ou celular sem conta adicionada) ela falha com
-    // "No credentials available". O fluxo classico funciona em qualquer caso.
-    const result = await FirebaseAuthentication.signInWithGoogle({ useCredentialManager: false })
-    const idToken = result.credential?.idToken
-    if (!idToken) throw new Error('Login com Google cancelado ou sem token.')
+    await GoogleSignin.hasPlayServices()
+    const response = await GoogleSignin.signIn()
+    if (!isSuccessResponse(response)) throw new Error('Login com Google cancelado.')
+    const idToken = response.data.idToken
+    if (!idToken) throw new Error('Login com Google sem token.')
     return GoogleAuthProvider.credential(idToken)
   }
 
   async function loginWithGoogle() {
-    if (isNative) {
-      const credential = await nativeGoogleCredential()
-      await signInWithCredential(auth, credential)
-      return
-    }
-    try {
-      await signInWithPopup(auth, googleProvider)
-    } catch (e) {
-      if (e.code === 'auth/popup-blocked' || e.code === 'auth/cancelled-popup-request') {
-        await signInWithRedirect(auth, googleProvider)
-      } else {
-        console.error('[Auth] login:', e.code, e.message)
-        throw e
-      }
-    }
+    const credential = await nativeGoogleCredential()
+    await signInWithCredential(auth, credential)
   }
 
   async function logout() {
-    if (isNative) {
-      try { await FirebaseAuthentication.signOut() } catch {}
-    }
+    try { await GoogleSignin.signOut() } catch {}
     await signOut(auth)
   }
 
@@ -105,12 +82,8 @@ export function AuthProvider({ children }) {
       await deleteUser(current)
     } catch (e) {
       if (e.code === 'auth/requires-recent-login') {
-        if (isNative) {
-          const credential = await nativeGoogleCredential()
-          await reauthenticateWithCredential(current, credential)
-        } else {
-          await reauthenticateWithPopup(current, googleProvider)
-        }
+        const credential = await nativeGoogleCredential()
+        await reauthenticateWithCredential(current, credential)
         await deleteUser(current)
       } else {
         throw e

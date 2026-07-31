@@ -139,6 +139,15 @@ export async function getCompletedDays(uid) {
   return days
 }
 
+// Datas civis (YYYY-MM-DD) em que o usuario concluiu alguma leitura — base
+// da mini sequencia semanal (habito-tracker) da Home.
+export async function getCompletedDates(uid) {
+  const snap = await getDocs(collection(db, 'users', uid, 'progress'))
+  const dates = {}
+  snap.forEach((d) => { if (d.data().date) dates[d.data().date] = true })
+  return dates
+}
+
 // Verifica se UM dia especifico ja foi concluido (persistencia do estado)
 export async function isDayCompleted(uid, day) {
   const ref = doc(db, 'users', uid, 'progress', String(day))
